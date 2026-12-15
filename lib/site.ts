@@ -16,9 +16,9 @@ export const site = {
 
   // TODO: replace with the real GitHub Releases APK link for each release.
   apkUrl:
-    "https://github.com/asaduzzaman8316/MeghDrive/releases/download/v1.0.0/MeghDrive-v1.0.0.apk",
+    "https://github.com/asaduzzaman8316/MeghDrive/releases/download/v1.0.0/MeghDrive-v1.0.1.apk",
   // TODO: replace with your real GitHub repo URL.
-  githubUrl: "https://github.com/asaduzzaman8316/MeghDrive",
+  githubUrl: "#",
 
   versionName: "1.0.0", // TODO: keep in sync with the APK you upload
   versionCode: 1, // TODO: must increase by 1 on every release
