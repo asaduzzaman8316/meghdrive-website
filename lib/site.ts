@@ -16,13 +16,13 @@ export const site = {
 
   // TODO: replace with the real GitHub Releases APK link for each release.
   apkUrl:
-    "https://github.com/asaduzzaman8316/MeghDrive/releases/download/v1.0.0/MeghDrive-v1.0.1.apk",
+    "https://github.com/asaduzzaman8316/MeghDrive/releases/download/v1.0.2/MeghDrive-v1.0.2.apk",
   // TODO: replace with your real GitHub repo URL.
   githubUrl: "#",
 
-  versionName: "1.0.0", // TODO: keep in sync with the APK you upload
-  versionCode: 1, // TODO: must increase by 1 on every release
-  apkSize: "TODO MB", // TODO: real APK size, e.g. "24 MB"
+  versionName: "1.0.2", // TODO: keep in sync with the APK you upload
+  versionCode: 3, // TODO: must increase by 1 on every release
+  apkSize: "225 MB", // TODO: real APK size, e.g. "24 MB"
   minAndroid: "Android 8.0 (API 26) or newer",
   changelog: "First public release of MeghDrive.",
 } as const;
