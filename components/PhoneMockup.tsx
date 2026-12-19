@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type MouseEvent } from "react";
+import FlaticonIcon from "./FlaticonIcon";
 
 /**
  * Pure-CSS phone mockup of the MeghDrive home screen:
@@ -58,18 +59,13 @@ export default function PhoneMockup() {
           </div>
 
           <div className="phone-search">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
+            <FlaticonIcon name="search" />
             Search files, photos, documents
           </div>
 
           <div className="phone-connect">
             <div className="phone-connect-icon">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff">
-                <path d="M21.9 4.4 2.7 11.8c-.9.35-.87 1.65.05 1.97l4.7 1.47 1.82 5.6c.24.74 1.22 1 1.83.48l2.62-2.24 4.53 3.34c.72.53 1.76.13 1.95-.74l2.66-15.4c.15-.86-.66-1.55-1.46-1.36Z" />
-              </svg>
+              <FlaticonIcon name="cloud-check" />
               <span className="phone-dot" />
             </div>
             <div>
@@ -104,11 +100,7 @@ export default function PhoneMockup() {
           <div className="phone-nav">
             <span className="phone-nav-active">Home</span>
             <span>Files</span>
-            <span className="phone-nav-cloud">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="#fff">
-                <path d="M21.9 4.4 2.7 11.8c-.9.35-.87 1.65.05 1.97l4.7 1.47 1.82 5.6c.24.74 1.22 1 1.83.48l2.62-2.24 4.53 3.34c.72.53 1.76.13 1.95-.74l2.66-15.4c.15-.86-.66-1.55-1.46-1.36Z" />
-              </svg>
-            </span>
+            <span className="phone-nav-cloud"><FlaticonIcon name="cloud" /></span>
             <span>Search</span>
             <span>Tools</span>
           </div>

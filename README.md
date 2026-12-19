@@ -1,103 +1,206 @@
-# MeghDrive Website
+# MeghDrive Website and Telegram Broker
 
-Download website for **MeghDrive**, a free Android app that turns your own
-Telegram account into a private cloud drive. Built with **Next.js (App Router)
-+ TypeScript** and plain CSS. Static export, so hosting is free.
+Static download website and read-only Telegram Cloud browser for **MeghDrive**,
+a free Android app that turns a Telegram account into a private cloud drive.
+The website is a Next.js static export; Telegram access runs in a separate
+Node.js service that can be deployed on Railway.
 
-Design: solid colors only, no gradients. Deep Teal `#0F766E`, Deep Navy
-`#0B1220`, light background `#F4F7F7`, Plus Jakarta Sans headings + Inter body,
-28px rounded cards. Animations are original: scroll-reveal, mouse-parallax CSS
-phone mockup, floating chips, animated counters, marquee, accordion FAQ.
-`prefers-reduced-motion` is respected.
+The design uses solid colors, original page animations, Three.js for the cloud
+illustration, and self-hosted Flaticon UIcons. Reduced-motion preferences are
+respected. No third-party scripts, remote fonts, or analytics are loaded.
 
 ## Run locally
 
-```bash
+Copy the website environment template and set the local broker URL:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+`.env.local` should contain:
+
+```dotenv
+NEXT_PUBLIC_TELEGRAM_BROKER_URL=http://localhost:8787
+```
+
+Set up the broker in another terminal:
+
+```powershell
+Copy-Item telegram-broker\.env.example telegram-broker\.env
+```
+
+Generate a session encryption key:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+```
+
+Replace the placeholders in `telegram-broker\.env` with your own Telegram API
+credentials and generated key, and set:
+
+```dotenv
+WEB_ORIGIN=http://localhost:3000
+SESSION_DB_PATH=./data/meghdrive-sessions.sqlite
+PORT=8787
+```
+
+Then start both services:
+
+```powershell
+npm --prefix telegram-broker install
+npm --prefix telegram-broker run dev
+```
+
+```powershell
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000
+Open http://localhost:3000/cloud. It contains no sample files; sign-in needs
+valid Telegram API credentials and a reachable broker. Telegram API credentials
+belong only in the broker's environment, never in the website or a
+`NEXT_PUBLIC_*` variable.
 
-## Build (static export)
+## Cloud browser scope
+
+The browser discovers the signed-in account's accessible Telegram channels and
+groups. It does not guess which conversation is MeghDrive's storage channel or
+invent folder semantics; choose the appropriate discovered conversation.
+Files are Telegram messages with media, identified by their conversation and
+message ID. Search, sorting, pagination, authenticated downloads, and safe
+image/video/audio/PDF previews are read-only.
+
+Upload, delete, rename, move, favorites, virtual folders, recycle bin, and other
+mutations are disabled until the Android channel/message schema and a shared
+metadata design are supplied. The broker streams Telegram file content without
+writing file bytes to its disk. Browser previews/downloads are held in browser
+memory only. This does not yet provide app/web metadata synchronization.
+
+The broker encrypts Telegram StringSessions with AES-256-GCM in a SQLite
+database on a Railway volume. Browser access tokens are short-lived and held in
+tab session storage; signing out deletes the broker session. The `telegram`
+npm package (GramJS) is archived upstream; it is used because this integration
+specifically requests GramJS. Review its maintenance status and Telegram's API
+terms before production use.
+
+## Deploy the broker on Railway
+
+1. Deploy the static website once and note its exact HTTPS origin (for example
+   `https://meghdrive.example.com`).
+2. In your existing Railway project, add a new service from this GitHub
+   repository. Set its **Root Directory** to `/telegram-broker`; keep it
+   separate from your existing share-service.
+3. Add a Railway **Volume** mounted at `/data`. The SQLite database must be on
+   the volume to survive restarts.
+4. Configure **one replica**. The SQLite database and in-memory login throttles
+   are designed for one Railway instance.
+5. Add the following variables to the Railway service:
+
+   | Variable | Value |
+   |---|---|
+   | `TELEGRAM_API_ID` | Numeric Telegram application ID from `my.telegram.org`; server only |
+   | `TELEGRAM_API_HASH` | Telegram application hash; server-only secret |
+   | `SESSION_ENCRYPTION_KEY` | Base64 for exactly 32 random bytes; generate with the command above |
+   | `SESSION_DB_PATH` | `/data/meghdrive-sessions.sqlite` |
+   | `WEB_ORIGIN` | Exact website origin, e.g. `https://meghdrive.example.com`, without a trailing slash |
+   | `AUTH_TOKEN_TTL_MINUTES` | `60` (optional; allowed range 5–1440) |
+   | `PORT` | Leave unset; Railway injects it. The local value is `8787`. |
+
+   Keep the encryption key backed up securely. Use a separate Telegram API app
+   for this broker; do not reuse the Android client's credentials. Never commit
+   real environment values.
+6. Deploy the service. It builds with `npm ci && npm run build`, starts with
+   `npm start`, and uses `/health` for its health check. Generate a Railway
+   HTTPS domain, for example `https://meghdrive-broker.up.railway.app`.
+7. Set the website build variable
+   `NEXT_PUBLIC_TELEGRAM_BROKER_URL=https://meghdrive-broker.up.railway.app`.
+   If Railway gave your broker a different hostname, update that exact origin
+   in `public/_headers` and `vercel.json` (`connect-src`, `img-src`,
+   `media-src`, and `frame-src`). Rebuild and redeploy the static website.
+8. Confirm `https://<broker-domain>/health` returns `{"ok":true}`, then connect
+   from the deployed website.
+
+The complete broker template is
+[`telegram-broker/.env.example`](./telegram-broker/.env.example); it contains
+placeholders only. Railway injects `PORT`. Locally, use
+`SESSION_DB_PATH=./data/meghdrive-sessions.sqlite`; generated databases are
+ignored by Git. Losing or rotating `SESSION_ENCRYPTION_KEY` makes existing
+encrypted sessions unreadable and users must sign in again.
+
+### Broker endpoints
+
+- `POST /api/auth/start` — send a Telegram code for an E.164 phone number.
+- `POST /api/auth/code` — verify the code and determine whether 2FA is needed.
+- `POST /api/auth/password` — finish sign-in when Telegram requires 2FA.
+- `POST /api/auth/refresh` — rotate a still-valid bearer token.
+- `GET /api/me`, `GET /api/dialogs`, `GET /api/files` — require a bearer token.
+- `GET /api/files/:messageId/content` — authenticated stream with Range
+  support; `?thumb=1` returns an available Telegram thumbnail.
+- `POST /api/auth/logout` — revoke tokens and delete the encrypted session.
+
+Health and pre-authentication login endpoints are the only bearer-token
+exceptions. Login start is limited to 5 requests per phone and 20 per IP per
+15 minutes. Code/password verification is limited to 10 per phone and 30 per IP
+per 15 minutes. The throttles are in-memory and reset on service restart.
+
+## Build and static deployment
 
 ```bash
+npm install
 npm run build
 ```
 
-Output goes to `out/` — plain HTML/CSS/JS, no server needed.
+The static website is emitted to `out/`; the Railway broker remains a separate
+runtime service.
 
-## Deploy free
+**Cloudflare Pages:** Build command `npm run build`, output directory `out`.
+`public/_headers` configures the security response headers.
 
-**Cloudflare Pages (recommended)**
-1. Push this folder to a GitHub repo.
-2. Cloudflare dashboard → Workers & Pages → Create → Pages → connect the repo.
-3. Build command: `npm run build` · Output directory: `out`
-4. Deploy. You get a free `*.pages.dev` URL.
+**Vercel:** Deploy the Next.js project with
+`NEXT_PUBLIC_TELEGRAM_BROKER_URL` set in the build environment. `vercel.json`
+configures response headers.
 
-**GitHub Pages**
-1. Push to GitHub, run `npm run build`, publish the `out/` folder
-   (e.g. with the `gh-pages` branch or a GitHub Action).
-2. If the site lives under `username.github.io/repo-name/`, set
-   `basePath: "/repo-name"` in `next.config.ts` before building.
+**GitHub Pages:** Publish `out/`. GitHub Pages does not apply `_headers`; use a
+CDN or reverse proxy that sets the security headers before enabling Telegram
+access.
 
-**Vercel**
-1. Import the repo at vercel.com. Framework preset: Next.js.
-2. Deploy — the static export is served automatically.
+The static CSP permits the example Railway hostname only. Change the CSP for a
+custom/different broker domain. The policy excludes third-party scripts and
+`unsafe-eval`; `'unsafe-inline'` is needed for Next.js static hydration and
+inline layout styles. A nonce-only CSP requires a dynamic edge/server layer,
+not a plain static export.
 
-## Publishing a new app version (important)
+## Publishing a new app version
 
-Two places must stay in sync, otherwise in-app update checks break:
+Keep these two values in sync with the Android app:
 
-1. **`lib/site.ts`** — update `apkUrl`, `versionName`, `versionCode`,
-   `apkSize`, `changelog`. Every Download button on the site reads from here.
-2. **`public/version.json`** — the app fetches this file to check for updates:
+1. **`lib/site.ts`** — update `apkUrl`, `versionName`, `versionCode`, `apkSize`,
+   and `changelog`.
+2. **`public/version.json`** — update the in-app version check data.
 
-```json
-{
-  "latestVersionCode": 2,
-  "latestVersionName": "1.0.1",
-  "apkUrl": "https://github.com/asaduzzaman8316/MeghDrive/releases/download/v1.0.1/MeghDrive-v1.0.1.apk",
-  "changelog": "What changed in this version",
-  "forceUpdate": false
-}
-```
-
-Release checklist:
-1. Bump `versionCode` (+1) and `versionName` in the Android app.
-2. Build the signed release APK (always the same keystore).
-3. GitHub → Releases → new tag (e.g. `v1.0.1`) → upload the APK.
-4. Update `lib/site.ts` and `public/version.json` with the new values.
-5. Rebuild/redeploy the website. Users get the update notification
-   next time they open the app.
-
-## Placeholders to replace (TODO)
-
-- `lib/site.ts` → `apkUrl` (placeholder GitHub Releases URL),
-  `githubUrl`, `apkSize` ("TODO MB"), version fields.
-- `public/version.json` → same APK URL and version values.
-- Version shown on the site is placeholder **v1.0.0**.
+Build and upload the signed APK to a GitHub Release, update both website
+version sources, then rebuild/redeploy the site.
 
 ## Project structure
 
-```
+```text
 app/
-  layout.tsx      fonts + metadata
-  page.tsx        all sections (hero, stats, features, how, share,
-                  download, honest limits, FAQ, changelog, CTA, footer)
-  globals.css     full design system + animations
-  icon.svg        favicon (original cloud + M mark)
+  cloud/page.tsx       live, read-only Telegram browser
+  globals.css          design system and cloud dashboard styles
+  layout.tsx           metadata and local icon stylesheet
+  page.tsx             download website
 components/
-  Navbar.tsx      sticky glass navbar
-  PhoneMockup.tsx pure-CSS MeghDrive phone with mouse parallax
-  Reveal.tsx      scroll-reveal wrapper (IntersectionObserver)
-  Counter.tsx     animated stat counters
-  Faq.tsx         smooth accordion
-  Logo.tsx        original logo component
-lib/
-  site.ts         single config: APK URL, version, GitHub URL
+  CloudScene.tsx       Three.js cloud illustration
+  FlaticonIcon.tsx     self-hosted Flaticon UIcons
+telegram-broker/
+  src/server.ts        Railway Express/GramJS broker
+  src/session-store.ts AES-256-GCM SQLite session and token store
+  .env.example         server-only environment placeholders
 public/
-  version.json    in-app update check file
+  _headers             Cloudflare Pages security headers
+  icons/               self-hosted Flaticon UIcons subset
+  fonts/               self-hosted Flaticon UIcons font
+  version.json         in-app update check file
 ```
 
-MeghDrive is an independent app. Not made by or affiliated with Telegram.
+MeghDrive is independent and is not made by or affiliated with Telegram.

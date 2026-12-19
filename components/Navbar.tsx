@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 import Logo from "./Logo";
 
 const links = [
+  { href: "/cloud", label: "Cloud preview" },
   { href: "#features", label: "Features" },
   { href: "#how", label: "How it works" },
   { href: "#share", label: "Quick Share" },

@@ -1,113 +1,52 @@
-import type { ReactNode } from "react";
 import Navbar from "@/components/Navbar";
 import PhoneMockup from "@/components/PhoneMockup";
 import Reveal from "@/components/Reveal";
 import Counter from "@/components/Counter";
 import Faq, { type FaqItem } from "@/components/Faq";
 import Logo from "@/components/Logo";
+import FlaticonIcon, { type FlaticonName } from "@/components/FlaticonIcon";
 import { site } from "@/lib/site";
 
-/* ---------- small inline SVG icons (original, stroke style) ---------- */
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="27"
-      height="27"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
-  );
-}
-
-const features: { title: string; text: string; icon: ReactNode }[] = [
+const features: { title: string; text: string; icon: FlaticonName }[] = [
   {
     title: "Cloud folders on Telegram",
     text: "Every folder you create lives in your own Telegram account as a private space. Your files stay under your login, not on someone else's server.",
-    icon: (
-      <Icon>
-        <path d="M17.5 19h-9a4.5 4.5 0 1 1 .6-8.96A6 6 0 0 1 20.6 12 3.8 3.8 0 0 1 17.5 19Z" />
-      </Icon>
-    ),
+    icon: "cloud",
   },
   {
     title: "Automatic camera backup",
     text: "New photos and videos upload by themselves on Wi-Fi. Pick which device folders to watch, and get a heads-up when a new folder appears.",
-    icon: (
-      <Icon>
-        <path d="M4 8h3l2-2.5h6L17 8h3v11H4Z" />
-        <circle cx="12" cy="13" r="3.4" />
-      </Icon>
-    ),
+    icon: "camera",
   },
   {
     title: "Quick Share links",
     text: "Share one file or a whole folder with a browser link. Set an expiry time, add a password, and decide if receivers may upload back to you.",
-    icon: (
-      <Icon>
-        <path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 1 0-7.1-7.1L11 5.9" />
-        <path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 1 0 7.1 7.1L13 18.1" />
-      </Icon>
-    ),
+    icon: "share",
   },
   {
     title: "Private Vault",
     text: "Hide sensitive files behind a PIN. Vault files disappear from the gallery and file lists until you unlock them inside MeghDrive.",
-    icon: (
-      <Icon>
-        <rect x="5" y="10.5" width="14" height="9.5" rx="2.5" />
-        <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-        <circle cx="12" cy="15.2" r="1.6" />
-      </Icon>
-    ),
+    icon: "lock",
   },
   {
     title: "AI Search, Bangla + English",
     text: "Search the way you speak: \"goto mas er beach er photo\" or \"last week er video\". Tags and text inside images are indexed on your phone.",
-    icon: (
-      <Icon>
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20.5 20.5-4-4" />
-        <path d="M11 8.2l.9 1.9 1.9.9-1.9.9L11 13.8l-.9-1.9-1.9-.9 1.9-.9Z" />
-      </Icon>
-    ),
+    icon: "search",
   },
   {
     title: "Memories, on this day",
     text: "MeghDrive quietly resurfaces photos from this same day in earlier years, so old moments come back without you digging for them.",
-    icon: (
-      <Icon>
-        <rect x="3.5" y="5" width="17" height="16" rx="3" />
-        <path d="M3.5 10h17M8 3v4M16 3v4" />
-        <path d="M12 18.2s-2.6-1.6-2.6-3.3c0-1 .8-1.7 1.7-1.7.4 0 .8.2.9.5.1-.3.5-.5.9-.5.9 0 1.7.7 1.7 1.7 0 1.7-2.6 3.3-2.6 3.3Z" />
-      </Icon>
-    ),
+    icon: "calendar-heart",
   },
   {
     title: "Storage analyzer",
     text: "See exactly what is eating your phone storage, which backed-up photos are safe to clear, and free up space with confidence.",
-    icon: (
-      <Icon>
-        <path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5" />
-        <path d="M12 3.5V12h8.5A8.5 8.5 0 0 0 12 3.5Z" />
-      </Icon>
-    ),
+    icon: "chart-pie",
   },
   {
     title: "Bring files from anywhere",
     text: "Import from Google Drive, OneDrive or Dropbox straight into your MeghDrive cloud. It copies, never deletes your originals.",
-    icon: (
-      <Icon>
-        <path d="M12 4v10m0 0 4-4m-4 4-4-4" />
-        <path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17" />
-      </Icon>
-    ),
+    icon: "cloud-upload",
   },
 ];
 
@@ -175,10 +114,7 @@ export default function Home() {
             </p>
             <div className="hero-cta rise rise-4">
               <a className="btn btn-primary" href={site.apkUrl}>
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5" />
-                  <path d="M4 19.5h16" />
-                </svg>
+                <FlaticonIcon name="download" />
                 Download APK
               </a>
               <a className="btn btn-ghost" href={site.githubUrl} target="_blank" rel="noreferrer">
@@ -259,7 +195,7 @@ export default function Home() {
             {features.map((feature, i) => (
               <Reveal key={feature.title} delay={(i % 4) * 90}>
                 <article className="feature-card">
-                  <div className="feature-icon">{feature.icon}</div>
+                  <div className="feature-icon"><FlaticonIcon name={feature.icon} /></div>
                   <h3>{feature.title}</h3>
                   <p>{feature.text}</p>
                 </article>
@@ -335,9 +271,7 @@ export default function Home() {
                       "Delete any share instantly from My Shares",
                     ].map((point) => (
                       <li key={point}>
-                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="m4.5 12.5 5 5 10-11" />
-                        </svg>
+                        <FlaticonIcon name="check" />
                         {point}
                       </li>
                     ))}
