@@ -1,12 +1,11 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import { dirname } from "node:path";
 import { mkdirSync } from "node:fs";
 import { config } from "./config.js";
 mkdirSync(dirname(config.databasePath), { recursive: true });
-const db = new Database(config.databasePath);
-db.pragma("journal_mode = WAL");
-db.pragma("foreign_keys = ON");
+const db = new DatabaseSync(config.databasePath);
+db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
 db.exec(`
   CREATE TABLE IF NOT EXISTS telegram_sessions (
     session_id TEXT PRIMARY KEY,
@@ -77,14 +76,19 @@ export function resolveToken(token, allowExpired = false) {
 export function rotateToken(oldToken, sessionId) {
     const remove = db.prepare("DELETE FROM access_tokens WHERE token_hash = ?");
     const insert = db.prepare("INSERT INTO access_tokens (token_hash, session_id, expires_at) VALUES (?, ?, ?)");
-    const transaction = db.transaction(() => {
+    db.exec("BEGIN IMMEDIATE");
+    try {
         remove.run(hashToken(oldToken));
         const token = randomBytes(32).toString("base64url");
         const expiresAt = Date.now() + config.tokenTtlMs;
         insert.run(hashToken(token), sessionId, expiresAt);
+        db.exec("COMMIT");
         return { token, expiresAt };
-    });
-    return transaction();
+    }
+    catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+    }
 }
 export function deleteSession(sessionId) {
     db.prepare("DELETE FROM telegram_sessions WHERE session_id = ?").run(sessionId);

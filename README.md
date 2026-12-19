@@ -77,11 +77,12 @@ writing file bytes to its disk. Browser previews/downloads are held in browser
 memory only. This does not yet provide app/web metadata synchronization.
 
 The broker encrypts Telegram StringSessions with AES-256-GCM in a SQLite
-database on a Railway volume. Browser access tokens are short-lived and held in
-tab session storage; signing out deletes the broker session. The `telegram`
-npm package (GramJS) is archived upstream; it is used because this integration
-specifically requests GramJS. Review its maintenance status and Telegram's API
-terms before production use.
+database on a Railway volume, using Node.js's built-in SQLite driver (no native
+addon or Python build dependency). Use Node.js 22.13 or later. Browser access
+tokens are short-lived and held in tab session storage; signing out deletes the
+broker session. The `telegram` npm package (GramJS) is archived upstream; it is
+used because this integration specifically requests GramJS. Review its
+maintenance status and Telegram's API terms before production use.
 
 ## Deploy the broker on Railway
 
@@ -109,9 +110,12 @@ terms before production use.
    Keep the encryption key backed up securely. Use a separate Telegram API app
    for this broker; do not reuse the Android client's credentials. Never commit
    real environment values.
-6. Deploy the service. It builds with `npm ci && npm run build`, starts with
-   `npm start`, and uses `/health` for its health check. Generate a Railway
-   HTTPS domain, for example `https://meghdrive-broker.up.railway.app`.
+6. Deploy the service. `nixpacks.toml` installs dependencies with
+   `npm ci --include=dev` (including TypeScript build tools even when
+   `NPM_CONFIG_PRODUCTION` is set); `railway.toml` runs `npm run build`.
+   The service starts with `npm start` and uses `/health` for its health check.
+   Generate a Railway HTTPS domain, for example
+   `https://meghdrive-broker.up.railway.app`.
 7. Set the website build variable
    `NEXT_PUBLIC_TELEGRAM_BROKER_URL=https://meghdrive-broker.up.railway.app`.
    If Railway gave your broker a different hostname, update that exact origin
