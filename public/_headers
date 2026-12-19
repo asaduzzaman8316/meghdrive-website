@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://meghdrive-broker.up.railway.app; media-src 'self' blob: https://meghdrive-broker.up.railway.app; frame-src 'self' blob: https://meghdrive-broker.up.railway.app; connect-src 'self' https://meghdrive-broker.up.railway.app; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://meghdrive-website-production.up.railway.app; media-src 'self' blob: https://meghdrive-website-production.up.railway.app; frame-src 'self' blob: https://meghdrive-website-production.up.railway.app; connect-src 'self' https://meghdrive-website-production.up.railway.app; upgrade-insecure-requests
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
